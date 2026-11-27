@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MongoDB • Data Console</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">M</span>
+        <div><strong>Data Console</strong><small>MongoDB Explorer</small></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" id="navOverview"><span>◫</span> Overview</button>
+      <div class="side-label">DATABASES</div>
+      <div id="databaseNav" class="database-nav">
+        <p class="muted">Connect to load databases</p>
+      </div>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="sidebarStatus">Not connected</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">DATABASE MONITORING</div>
+          <h1>Overview</h1>
+        </div>
+        <div class="top-actions"><span class="local-tag">LOCAL • READ ONLY</span><button id="refreshBtn"
+            class="button secondary">↻ Refresh</button></div>
+      </header>
+
+      <section class="connect-panel">
+        <div class="connect-copy">
+          <div class="eyebrow">CONNECTION</div>
+          <h2>MongoDB connection</h2>
+          <p>Connection string is configured in your local <code>.env</code> file.</p>
+        </div>
+        <div class="connect-actions"><span id="connectionStatus" class="connection-status"><i></i> Checking
+            connection…</span><button id="connectBtn" class="button primary">Test connection</button></div>
+      </section>
+
+      <div id="errorBox" class="error-box hidden"></div>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-label">DATABASES</div>
+          <div id="dbCount" class="stat-value">—</div>
+          <div class="stat-foot">Available to this database user</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">TOTAL DATA SIZE</div>
+          <div id="totalData" class="stat-value">—</div>
+          <div class="stat-foot">Logical data size</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">STORAGE USED</div>
+          <div id="totalStorage" class="stat-value">—</div>
+          <div class="stat-foot">Reported storage size</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">DOCUMENTS</div>
+          <div id="totalDocs" class="stat-value">—</div>
+          <div class="stat-foot">Estimated object count</div>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel storage-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Storage overview</h2>
+              <p>Reported storage usage by database</p>
+            </div><span class="panel-chip">DB STATS</span>
+          </div>
+          <div class="storage-content">
+            <div class="donut-wrap">
+              <div id="donut" class="donut">
+                <div class="donut-hole"><strong id="usedPct">—</strong><span>of configured limit</span></div>
+              </div>
+            </div>
+            <div class="storage-legend">
+              <div class="legend-row"><span class="legend-dot used"></span><span>Used storage</span><strong
+                  id="usedLegend">—</strong></div>
+              <div class="legend-row"><span class="legend-dot remain"></span><span>Remaining</span><strong
+                  id="remainingLegend">—</strong></div>
+              <label class="limit-label" for="limitInput">Storage limit (MB) <span>Set your own limit</span></label>
+              <div class="limit-row"><input id="limitInput" type="number" min="1" value="512" step="1"><button
+                  id="applyLimit" class="button secondary small">Apply</button></div>
+              <p class="small-note">This is a user-entered limit, not an automatic Atlas quota. Storage values are
+                estimates reported by MongoDB.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Database size</h2>
+              <p>Compare reported storage per database</p>
+            </div><span class="panel-chip">STORAGE</span>
+          </div>
+          <div id="barChart" class="bar-chart">
+            <div class="empty-state">Connect to display database statistics.</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel databases-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Databases</h2>
+            <p>Select a database to inspect its collections</p>
+          </div><span id="dbTableCount" class="panel-chip">0 DATABASES</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>DATABASE</th>
+                <th>COLLECTIONS</th>
+                <th>DOCUMENTS</th>
+                <th>DATA SIZE</th>
+                <th>STORAGE SIZE</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="dbTable">
+              <tr>
+                <td colspan="6" class="empty-cell">No databases loaded</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="collectionsPanel" class="panel collections-panel hidden">
+        <div class="panel-heading">
+          <div>
+            <h2 id="collectionsTitle">Collections</h2>
+            <p>Collection metadata and read-only document browsing</p>
+          </div><span class="panel-chip">READ ONLY</span>
+        </div>
+        <div id="collectionCards" class="collection-cards"></div>
+      </section>
+
+      <section id="documentsPanel" class="panel documents-panel hidden">
+        <div class="panel-heading">
+          <div>
+            <h2 id="documentsTitle">Documents</h2>
+            <p>Limited to 50 documents per page</p>
+          </div>
+          <div class="doc-actions"><button id="prevPage" class="button secondary small">← Previous</button><button
+              id="nextPage" class="button secondary small">Next →</button></div>
+        </div>
+        <pre id="documentsView" class="documents-view">Choose a collection to browse documents.</pre>
+      </section>
+
+      <footer>MongoDB Data Console <span>Local dashboard • Read-only queries • No write operations</span>
+      <span>Made and designed by <a href="https://sanchitbuilds-com.onrender.com/" class="footer-link" target="_blank" rel="noopener">SanchitBuilds.com ↗</a></span>
+      </footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+
+</html>
