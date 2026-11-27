@@ -1,0 +1,6 @@
+# Put your MongoDB connection string here.
+# Keep this file private. Do not upload it to GitHub or share it.
+
+MONGODB_URI=
+# MONGODB_URI=
+PORT=3000
